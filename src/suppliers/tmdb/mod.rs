@@ -371,7 +371,10 @@ async fn build_media_items(id: &str, params: Vec<String>) -> anyhow::Result<Vec<
                     ))
                     .unwrap();
                     ContentMediaItem {
-                        title: episode.name,
+                        title: utils::text::episode_title(
+                            &episode.episode_number.to_string(),
+                            &episode.name,
+                        ),
                         image: episode.still_path.map(poster_image),
                         section: Some(episode.season_number.to_string()),
                         sources: None,

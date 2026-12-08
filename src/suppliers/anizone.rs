@@ -114,10 +114,17 @@ impl ContentSupplier for AnizoneContentSupplier {
             .enumerate()
             .map(|(i, el)| {
                 let ep_num = i + 1;
-                let text: String = el.text().collect();
+                let text = utils::text::sanitize_text(&el.text().collect::<String>());
+
+                // link text is the bare episode number; keep non-numeric labels as-is
+                let title = if text.parse::<f32>().is_ok() {
+                    utils::text::episode_title(&text, "")
+                } else {
+                    text
+                };
 
                 ContentMediaItem {
-                    title: utils::text::sanitize_text(&text),
+                    title,
                     section: None,
                     sources: None,
                     image: None,

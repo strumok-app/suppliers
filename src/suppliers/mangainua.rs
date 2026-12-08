@@ -205,7 +205,7 @@ impl ContentSupplier for MangaInUaContentSupplier {
                     .find(|n| !n.is_empty());
 
                 let title = match name {
-                    Some(name) => format!("Розділ {num} · {name}"),
+                    Some(name) => format!("Розділ {num} - {name}"),
                     None => format!("Розділ {num}"),
                 };
 

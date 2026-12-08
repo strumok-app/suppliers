@@ -185,17 +185,21 @@ impl ContentSupplier for MangaDexContentSupplier {
 
                 let chapter = lookup_chapter(attributes);
 
-                let media_item = media_items.entry(chapter.into()).or_insert_with(|| {
-                    let volume = lookup_volume(attributes);
+                let media_item = media_items
+                    .entry(chapter.unwrap_or(ONESHOT).into())
+                    .or_insert_with(|| {
+                        let volume = lookup_volume(attributes);
 
-                    ContentMediaItem {
-                        title: chapter.into(),
-                        section: Some(volume.into()),
-                        image: None,
-                        sources: Some(vec![]),
-                        params: vec![],
-                    }
-                });
+                        ContentMediaItem {
+                            title: chapter
+                                .map(|c| utils::text::chapter_title(c, ""))
+                                .unwrap_or_else(|| ONESHOT.into()),
+                            section: Some(volume.into()),
+                            image: None,
+                            sources: Some(vec![]),
+                            params: vec![],
+                        }
+                    });
 
                 let sources = media_item.sources.as_mut().unwrap();
 
@@ -461,12 +465,11 @@ fn lookup_author(rels: &[MangaDexRelationship]) -> Option<&str> {
         .next()
 }
 
-fn lookup_chapter(attributes: &HashMap<String, serde_json::Value>) -> &str {
-    attributes
-        .get("chapter")
-        .unwrap()
-        .as_str()
-        .unwrap_or("Oneshot")
+const ONESHOT: &str = "Oneshot";
+
+/// Chapter number, `None` for oneshots (chapter without a number)
+fn lookup_chapter(attributes: &HashMap<String, serde_json::Value>) -> Option<&str> {
+    attributes.get("chapter").unwrap().as_str()
 }
 
 fn lookup_volume(attributes: &HashMap<String, serde_json::Value>) -> &str {

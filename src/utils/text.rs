@@ -95,6 +95,29 @@ pub fn unescape_js_string(input: &str) -> String {
     out
 }
 
+/// Builds an episode title that always carries the episode number:
+/// `Episode {number} - {name}`, or just `Episode {number}` when the name is
+/// empty or is only a placeholder repeating the number (e.g. `Episode 5`).
+pub fn episode_title(number: &str, name: &str) -> String {
+    numbered_title("Episode", number, name)
+}
+
+/// Same as [`episode_title`], but labeled `Chapter {number}`.
+pub fn chapter_title(number: &str, name: &str) -> String {
+    numbered_title("Chapter", number, name)
+}
+
+fn numbered_title(label: &str, number: &str, name: &str) -> String {
+    let label = format!("{label} {number}");
+    let name = sanitize_text(name);
+
+    if name.is_empty() || name == number || name.eq_ignore_ascii_case(&label) {
+        label
+    } else {
+        format!("{label} - {name}")
+    }
+}
+
 pub fn extract_css_background_url(css_style: &str) -> Option<String> {
     static BACKGROUND_URL_RE: OnceLock<Regex> = OnceLock::new();
     BACKGROUND_URL_RE
@@ -144,6 +167,25 @@ mod tests {
         let css = "background  :  url( 'https://example.com/image.jpg' );";
         let result = extract_css_background_url(css);
         assert_eq!(result, Some("https://example.com/image.jpg".to_string()));
+    }
+
+    #[test]
+    fn should_build_episode_title() {
+        assert_eq!(episode_title("1", "Caretaker"), "Episode 1 - Caretaker");
+        assert_eq!(
+            episode_title("2", "  Two\n words "),
+            "Episode 2 - Two words"
+        );
+        assert_eq!(episode_title("3", ""), "Episode 3");
+        assert_eq!(episode_title("4", "4"), "Episode 4");
+        assert_eq!(episode_title("5", "episode 5"), "Episode 5");
+    }
+
+    #[test]
+    fn should_build_chapter_title() {
+        assert_eq!(chapter_title("1", ""), "Chapter 1");
+        assert_eq!(chapter_title("12.5", ""), "Chapter 12.5");
+        assert_eq!(chapter_title("3", "Start"), "Chapter 3 - Start");
     }
 
     #[test]

@@ -172,13 +172,23 @@ impl ContentSupplier for AnikotoContentSupplier {
                 let inner_link = el.child_elements().next()?;
                 let data_id = inner_link.attr("data-ids")?;
 
-                let title = el
-                    .attr("title")
-                    .or_else(|| el.text().next())
-                    .unwrap_or_default();
+                // `<li title>` holds only the episode name, the number is on the link
+                let name = el.attr("title").unwrap_or_default();
+                let number = inner_link
+                    .attr("data-num")
+                    .map(str::to_owned)
+                    .unwrap_or_else(|| {
+                        utils::text::sanitize_text(&inner_link.text().collect::<String>())
+                    });
+
+                let title = if number.is_empty() {
+                    utils::text::sanitize_text(name)
+                } else {
+                    utils::text::episode_title(&number, name)
+                };
 
                 Some(ContentMediaItem {
-                    title: title.to_string(),
+                    title,
                     section: None,
                     image: None,
                     sources: None,
@@ -384,6 +394,19 @@ mod tests {
             .load_media_items("a-tree-of-palme-2mfon", vec!["4251".into()])
             .await;
         println!("{res:#?}");
+    }
+
+    #[test_log::test(tokio::test)]
+    async fn anikoto_should_load_series_media_items() {
+        let supplier = AnikotoContentSupplier::default();
+        let id = "one-piece-odmau";
+
+        let details = supplier.get_content_details(id).await.unwrap().unwrap();
+        let items = supplier.load_media_items(id, details.params).await.unwrap();
+
+        println!("{items:#?}");
+        assert!(items.len() > 1);
+        assert!(items[0].title.starts_with("Episode 1 - "));
     }
 
     #[test_log::test(tokio::test)]
