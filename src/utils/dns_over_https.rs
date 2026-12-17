@@ -1,6 +1,6 @@
 use hickory_resolver::Resolver;
 use hickory_resolver::TokioResolver;
-use hickory_resolver::config::{GOOGLE, ResolverConfig};
+use hickory_resolver::config::{CLOUDFLARE, ResolverConfig};
 use hickory_resolver::net::runtime::TokioRuntimeProvider;
 use reqwest::dns::Addrs;
 use reqwest::dns::Name;
@@ -27,7 +27,7 @@ pub struct DoHResolver {
 impl DoHResolver {
     fn build_resolver() -> Result<TokioResolver, hickory_resolver::net::NetError> {
         Resolver::builder_with_config(
-            ResolverConfig::https(&GOOGLE),
+            ResolverConfig::https(&CLOUDFLARE),
             TokioRuntimeProvider::default(),
         )
         .build()
@@ -65,7 +65,6 @@ impl Resolve for DoHResolver {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use hickory_resolver::config::ProtocolConfig;
 
     #[test_log::test(tokio::test)]
     async fn resolves_real_hostname_via_doh() {
@@ -78,35 +77,5 @@ mod tests {
             !addrs.is_empty(),
             "expected at least one address for api.themoviedb.org"
         );
-    }
-
-    #[test]
-    fn google_config_uses_only_https_nameservers() {
-        let config = ResolverConfig::https(&GOOGLE);
-        let name_servers = config.name_servers();
-
-        assert!(!name_servers.is_empty());
-        assert_eq!(
-            name_servers.len(),
-            GOOGLE.ips.len(),
-            "config must contain exactly Google's servers"
-        );
-
-        for ns in name_servers {
-            assert!(
-                GOOGLE.ips.contains(&ns.ip),
-                "unexpected name server ip: {}",
-                ns.ip
-            );
-            assert!(!ns.connections.is_empty());
-            for conn in &ns.connections {
-                match &conn.protocol {
-                    ProtocolConfig::Https { server_name, .. } => {
-                        assert_eq!(server_name.as_ref(), "dns.google");
-                    }
-                    other => panic!("expected only DNS-over-HTTPS, got {other:?}"),
-                }
-            }
-        }
     }
 }

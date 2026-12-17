@@ -1,11 +1,14 @@
 // mod flix;
 mod cinepro;
+mod insertunit;
+mod movix;
+mod nomorflix;
 mod open_subs;
-mod two_embed;
-mod vidcore;
-mod vidfast;
+mod punkflix;
+mod videm;
 mod vidlink;
-mod vidup;
+mod vidout;
+mod vixsrc;
 
 use std::time;
 
@@ -18,13 +21,16 @@ use crate::models::ContentMediaItemSource;
 type BoxExtractor =
     for<'a> fn(&'a SourceParams) -> BoxFuture<'a, anyhow::Result<Vec<ContentMediaItemSource>>>;
 
-const EXTRACTORS: [(&str, BoxExtractor); 7] = [
-    ("vidup", vidup::extract_boxed),
-    ("vidcore", vidcore::extract_boxed),
-    ("vidfast", vidfast::extract_boxed),
+const EXTRACTORS: [(&str, BoxExtractor); 10] = [
     ("vidlink", vidlink::extract_boxed),
-    ("two_embed", two_embed::extract_boxed),
     ("cinepro", cinepro::extract_boxed),
+    ("videm", videm::extract_boxed),
+    ("vixsrc", vixsrc::extract_boxed),
+    ("insertunit", insertunit::extract_boxed),
+    ("punkflix", punkflix::extract_boxed),
+    ("movix", movix::extract_boxed),
+    ("vidout", vidout::extract_boxed),
+    ("nomorflix", nomorflix::extract_boxed),
     ("open_subs", open_subs::extract_boxed),
 ];
 

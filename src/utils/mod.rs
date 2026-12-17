@@ -3,7 +3,7 @@
 pub mod crypto;
 pub mod crypto_js;
 pub mod datalife;
-pub mod dns_over_https;
+// pub mod dns_over_https;
 pub mod enc_dec_app;
 pub mod html;
 pub mod jwp_player;
@@ -13,12 +13,9 @@ pub mod playerjs;
 pub mod text;
 pub mod unpack;
 
-use std::{
-    sync::{Arc, OnceLock},
-    time::Duration,
-};
+use std::{sync::OnceLock, time::Duration};
 
-use dns_over_https::DoHResolver;
+// use dns_over_https::DoHResolver;
 use log::info;
 use reqwest::{
     ClientBuilder,
@@ -36,33 +33,59 @@ pub fn get_user_agent<'a>() -> &'a str {
 }
 
 pub fn create_client() -> &'static reqwest::Client {
-    static LAZZY_CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
-    LAZZY_CLIENT.get_or_init(|| {
-        let builder = create_client_builder();
+    #[cfg(test)]
+    {
+        thread_local! {
+            static TEST_CLIENT: &'static reqwest::Client = Box::leak(Box::new(build_client()));
+        }
+        return TEST_CLIENT.with(|c| *c);
+    }
 
-        let mut headers = get_default_headers();
-        headers.insert(
-            header::ACCEPT,
-            "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
-                .parse()
-                .unwrap(),
-        );
+    #[allow(unreachable_code)]
+    {
+        static LAZZY_CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
+        LAZZY_CLIENT.get_or_init(build_client)
+    }
+}
 
-        builder.default_headers(headers).build().unwrap()
-    })
+fn build_client() -> reqwest::Client {
+    let builder = create_client_builder();
+
+    let mut headers = get_default_headers();
+    headers.insert(
+        header::ACCEPT,
+        "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+            .parse()
+            .unwrap(),
+    );
+
+    builder.default_headers(headers).build().unwrap()
 }
 
 pub fn create_json_client() -> &'static reqwest::Client {
-    static LAZZY_CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
-    LAZZY_CLIENT.get_or_init(|| {
-        let builder = create_client_builder();
+    #[cfg(test)]
+    {
+        thread_local! {
+            static TEST_CLIENT: &'static reqwest::Client = Box::leak(Box::new(build_json_client()));
+        }
+        return TEST_CLIENT.with(|c| *c);
+    }
 
-        let mut headers = get_default_headers();
-        headers.insert(header::ACCEPT, "application/json".parse().unwrap());
-        headers.insert(header::CONTENT_TYPE, "application/json".parse().unwrap());
+    #[allow(unreachable_code)]
+    {
+        static LAZZY_CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
+        LAZZY_CLIENT.get_or_init(build_json_client)
+    }
+}
 
-        builder.default_headers(headers).build().unwrap()
-    })
+fn build_json_client() -> reqwest::Client {
+    let builder = create_client_builder();
+
+    let mut headers = get_default_headers();
+    headers.insert(header::ACCEPT, "application/json".parse().unwrap());
+    headers.insert(header::CONTENT_TYPE, "application/json".parse().unwrap());
+
+    builder.default_headers(headers).build().unwrap()
 }
 
 pub fn create_client_builder() -> reqwest::ClientBuilder {
@@ -72,7 +95,7 @@ pub fn create_client_builder() -> reqwest::ClientBuilder {
         .user_agent(get_user_agent())
         .danger_accept_invalid_certs(true)
         .cookie_store(true)
-        .dns_resolver(Arc::new(DoHResolver::default()))
+    // .dns_resolver(Arc::new(DoHResolver::default()))
 }
 
 pub fn get_default_headers() -> HeaderMap {
