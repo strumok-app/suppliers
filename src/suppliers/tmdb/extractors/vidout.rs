@@ -50,7 +50,7 @@ pub async fn extract(params: &SourceParams) -> anyhow::Result<Vec<ContentMediaIt
 
     Ok(vec![ContentMediaItemSource::Video {
         link,
-        description: "[VidOut]".to_owned(),
+        description: String::new(),
         headers: Some(HashMap::from([
             ("Origin".to_owned(), PLAYER_URL.to_owned()),
             ("Referer".to_owned(), format!("{PLAYER_URL}/")),

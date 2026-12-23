@@ -6,7 +6,10 @@ use regex::Regex;
 use reqwest::RequestBuilder;
 use serde::Deserialize;
 
-use crate::models::{ContentMediaItem, ContentMediaItemSource};
+use crate::{
+    models::{ContentMediaItem, ContentMediaItemSource},
+    utils::source_list::{label_sources, subtitle_description},
+};
 
 #[derive(Deserialize, Debug)]
 pub struct PlayerJSFile {
@@ -32,9 +35,9 @@ pub async fn load_and_parse_playerjs(
 
     let file = maybe_file.unwrap();
 
-    if file.starts_with("[{") {
+    let mut media_items = if file.starts_with("[{") {
         let playerjs_file: Vec<PlayerJSFile> = serde_json::from_str(file)?;
-        Ok(startegy(&playerjs_file))
+        startegy(&playerjs_file)
     } else {
         let mut sources = vec![ContentMediaItemSource::Video {
             description: String::from("Default"),
@@ -45,17 +48,26 @@ pub async fn load_and_parse_playerjs(
         }];
 
         if let Some(subtitle) = extract_playerjs_subtitle(&html) {
-            populate_subtitle(&mut sources, subtitle, "Default");
+            populate_subtitle(&mut sources, subtitle, "");
         }
 
-        Ok(vec![ContentMediaItem {
+        vec![ContentMediaItem {
             title: String::new(),
             section: None,
             image: None,
             sources: Some(sources),
             params: vec![],
-        }])
+        }]
+    };
+
+    for item in &mut media_items {
+        item.sources = item
+            .sources
+            .take()
+            .map(|sources| label_sources("playerjs", sources));
     }
+
+    Ok(media_items)
 }
 
 /// Extract flat sources structure from playerjs (no multiple episodes, sesons, dubs expected)
@@ -272,13 +284,13 @@ fn populate_subtitle(
 ) {
     for entry in subtitle.split(',').map(str::trim).filter(|e| !e.is_empty()) {
         let (label, link) = match entry.strip_prefix('[').and_then(|e| e.split_once(']')) {
-            Some((label, link)) => (label, link),
-            None => (default_title.trim(), entry),
+            Some((label, link)) => (Some(label), link),
+            None => (None, entry),
         };
 
         sources.push(ContentMediaItemSource::Subtitle {
             link: link.to_owned(),
-            description: label.to_owned(),
+            description: subtitle_description(default_title, label),
             headers: None,
             language: None,
         });
@@ -325,9 +337,10 @@ mod tests {
         populate_subtitle(
             &mut sources,
             "[English]https://a/en.vtt,[Italian]https://a/it.vtt",
-            "Default",
+            "",
         );
         populate_subtitle(&mut sources, "https://a/plain.vtt", " Dub ");
+        populate_subtitle(&mut sources, "[English]https://a/dub.vtt", " Dub ");
 
         let parsed: Vec<_> = sources
             .iter()
@@ -345,6 +358,7 @@ mod tests {
                 ("English", "https://a/en.vtt"),
                 ("Italian", "https://a/it.vtt"),
                 ("Dub", "https://a/plain.vtt"),
+                ("Dub - English", "https://a/dub.vtt"),
             ]
         );
     }

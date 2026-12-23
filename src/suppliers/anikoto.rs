@@ -14,6 +14,7 @@ use crate::{
     utils::{
         self,
         html::{self, DOMProcessor, text_value, text_value_map},
+        source_list::SourceList,
     },
 };
 
@@ -220,10 +221,12 @@ impl ContentSupplier for AnikotoContentSupplier {
             .into_iter()
             .map(|server| self.load_server_sources(&url, server));
 
-        let results = futures::future::join_all(futures).await;
-        let sources: Vec<_> = results.into_iter().flatten().collect();
+        let mut sources = SourceList::default();
+        for result in futures::future::join_all(futures).await {
+            sources.add("megaplay", result);
+        }
 
-        Ok(sources)
+        Ok(sources.into_vec())
     }
 }
 

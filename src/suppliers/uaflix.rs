@@ -15,6 +15,7 @@ use crate::{
         self,
         html::{self, DOMProcessor, ItrDOMProcessor, attr_value_map},
         playerjs,
+        source_list::label_sources,
     },
 };
 
@@ -244,7 +245,7 @@ impl ContentSupplier for UAFlixSupplier {
         )
         .await?;
 
-        Ok(sources)
+        Ok(label_sources("playerjs", sources))
     }
 }
 

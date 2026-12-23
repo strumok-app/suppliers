@@ -13,7 +13,7 @@ use crate::{
         MediaType,
     },
     suppliers::ContentSupplier,
-    utils::{self},
+    utils::{self, source_list::SourceList},
 };
 
 const SITE_URL: &str = "https://animeon.club/";
@@ -159,7 +159,7 @@ impl ContentSupplier for AnimeONContentSupplier {
             return Err(anyhow!("Wrong params size"));
         }
 
-        let mut results = vec![];
+        let mut results = SourceList::default();
         for chunk in params.chunks(2) {
             let description = &chunk[0];
             let path = &chunk[1];
@@ -168,27 +168,25 @@ impl ContentSupplier for AnimeONContentSupplier {
                 continue;
             };
 
-            let mut sources = if link.contains("ashdi.vip") {
-                utils::playerjs::load_and_parse_playerjs_sources(
+            let (extractor, sources) = if link.contains("ashdi.vip") {
+                let sources = utils::playerjs::load_and_parse_playerjs_sources(
                     utils::create_client()
                         .get(&link)
                         .header("Referer", SITE_URL),
                     description,
                 )
-                .await
-                .unwrap_or_default()
+                .await;
+                ("playerjs", sources)
             } else if link.contains("moonanime.art") {
-                moonanime::extract(&link, description)
-                    .await
-                    .unwrap_or_default()
+                ("moonanime", moonanime::extract(&link, description).await)
             } else {
                 continue;
             };
 
-            results.append(&mut sources);
+            results.add(extractor, sources.unwrap_or_default());
         }
 
-        Ok(results)
+        Ok(results.into_vec())
     }
 }
 

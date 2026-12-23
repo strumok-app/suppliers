@@ -7,7 +7,10 @@ use base64::{
 };
 use regex::Regex;
 
-use crate::{models::ContentMediaItemSource, utils};
+use crate::{
+    models::ContentMediaItemSource,
+    utils::{self, source_list::subtitle_description},
+};
 
 /// Extracts sources from `https://tortuga.tw/vod/{id}` player page.
 ///
@@ -61,7 +64,7 @@ pub async fn extract(url: &str, description: &str) -> anyhow::Result<Vec<Content
         for (label, link) in parse_list(subtitle) {
             sources.push(ContentMediaItemSource::Subtitle {
                 link: link.to_string(),
-                description: label.unwrap_or(description).to_string(),
+                description: subtitle_description(description, label),
                 headers: None,
                 language: None,
             });

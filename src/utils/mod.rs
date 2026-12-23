@@ -10,6 +10,7 @@ pub mod jwp_player;
 pub mod lang;
 pub mod nextjs;
 pub mod playerjs;
+pub mod source_list;
 pub mod text;
 pub mod unpack;
 

@@ -124,6 +124,8 @@ Reuse the shared helpers instead of hand-rolling HTTP/parsing:
 - Extractors in `extractors::*` for known players; decryption helpers in `utils::*`.
 
 Conventions to honor:
+- **Source descriptions.** Label every returned source with `utils::source_list`
+  (`[{extractor}] {seq_num}. {description}`), see "Source descriptions" in `AGENTS.md`.
 - **Eager population.** If you already have the data earlier in the flow, populate it then
   instead of in a later call. When `get_content_details` already knows the episodes/chapters,
   fill `ContentDetails.media_items` and make `load_media_items` return

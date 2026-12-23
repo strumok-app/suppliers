@@ -16,7 +16,7 @@ use futures::future::BoxFuture;
 use log::{info, warn};
 use serde::{Deserialize, Serialize};
 
-use crate::models::ContentMediaItemSource;
+use crate::{models::ContentMediaItemSource, utils::source_list::SourceList};
 
 type BoxExtractor =
     for<'a> fn(&'a SourceParams) -> BoxFuture<'a, anyhow::Result<Vec<ContentMediaItemSource>>>;
@@ -47,14 +47,14 @@ pub async fn run_extractors(params: &SourceParams) -> Vec<ContentMediaItemSource
         let end_ts = time::Instant::now();
         let duration = end_ts.duration_since(start_ts);
         info!("[tmdb] extractor '{name}' finished in {duration:?}");
-        res
+        (name, res)
     });
 
-    futures::future::join_all(etractors_itr)
-        .await
-        .into_iter()
-        .flatten()
-        .collect()
+    let mut sources = SourceList::default();
+    for (name, res) in futures::future::join_all(etractors_itr).await {
+        sources.add(name, res);
+    }
+    sources.into_vec()
 }
 
 #[derive(Deserialize, Serialize, Debug)]

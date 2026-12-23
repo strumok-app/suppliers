@@ -10,6 +10,7 @@ use crate::{
         self, datalife,
         html::{self, DOMProcessor},
         playerjs,
+        source_list::SourceList,
     },
 };
 
@@ -196,27 +197,27 @@ impl ContentSupplier for AniTubeContentSupplier {
             return Err(anyhow!("Wrong params size"));
         }
 
-        let mut results = vec![];
+        let mut results = SourceList::default();
         for chunk in params.chunks(2) {
             let description = &chunk[0];
             let url = &chunk[1];
 
-            let mut sources = if url.contains("tortuga") {
-                tortuga::extract(url, description).await
+            let (extractor, sources) = if url.contains("tortuga") {
+                ("tortuga", tortuga::extract(url, description).await)
             } else if url.contains("moonanime.art") {
-                moonanime::extract(url, description).await
+                ("moonanime", moonanime::extract(url, description).await)
             } else {
-                playerjs::load_and_parse_playerjs_sources(
+                let sources = playerjs::load_and_parse_playerjs_sources(
                     utils::create_client().get(url),
                     description,
                 )
-                .await
-            }
-            .unwrap_or_default();
-            results.append(&mut sources);
+                .await;
+                ("playerjs", sources)
+            };
+            results.add(extractor, sources.unwrap_or_default());
         }
 
-        Ok(results)
+        Ok(results.into_vec())
     }
 }
 

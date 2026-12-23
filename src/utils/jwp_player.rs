@@ -53,9 +53,8 @@ impl JWPConfig {
     ) -> Vec<ContentMediaItemSource> {
         let mut result = vec![];
 
-        self.sources.iter().enumerate().for_each(|(idx, source)| {
-            let num = idx + 1;
-            let mut description = format!("{prefix} {num}.");
+        self.sources.iter().for_each(|source| {
+            let mut description = prefix.to_owned();
 
             if let Some(label) = &source.label {
                 description.push(' ');
@@ -76,10 +75,8 @@ impl JWPConfig {
             .filter(|&track| {
                 track.kind == "caption" || track.kind == "captions" || track.kind == "subtitle"
             })
-            .enumerate()
-            .for_each(|(idx, track)| {
-                let num = idx + 1;
-                let mut description = format!("{prefix} {num}.");
+            .for_each(|track| {
+                let mut description = prefix.to_owned();
 
                 if let Some(label) = &track.label {
                     if !lang::is_allowed(&label) {

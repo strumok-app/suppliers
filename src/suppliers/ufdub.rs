@@ -6,6 +6,7 @@ use crate::{
     utils::{
         self, datalife,
         html::{self, DOMProcessor},
+        source_list::label_sources,
     },
 };
 
@@ -186,13 +187,16 @@ impl ContentSupplier for UFDubContentSupplier {
                 title: title.to_owned(),
                 section: None,
                 image: None,
-                sources: Some(vec![ContentMediaItemSource::Video {
-                    link: url.to_owned(),
-                    description: "Default".into(),
-                    headers: None,
-                    hls_proxy: false,
-                    language: None,
-                }]),
+                sources: Some(label_sources(
+                    "ufdub",
+                    [ContentMediaItemSource::Video {
+                        link: url.to_owned(),
+                        description: "Default".into(),
+                        headers: None,
+                        hls_proxy: false,
+                        language: None,
+                    }],
+                )),
                 params: vec![],
             })
             .collect();

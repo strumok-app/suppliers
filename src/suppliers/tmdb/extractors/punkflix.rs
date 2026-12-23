@@ -47,10 +47,7 @@ pub async fn extract(params: &SourceParams) -> anyhow::Result<Vec<ContentMediaIt
         return Ok(vec![]);
     };
 
-    let description = match res.quality.and_then(|q| q.resolution) {
-        Some(resolution) => format!("[Punkflix] {resolution}"),
-        None => "[Punkflix]".to_owned(),
-    };
+    let description = res.quality.and_then(|q| q.resolution).unwrap_or_default();
 
     Ok(vec![ContentMediaItemSource::Video {
         link,

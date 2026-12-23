@@ -156,7 +156,7 @@ impl Collector {
                 .map(Provider::display_name)
                 .unwrap_or_else(|| "Unknown".to_owned());
 
-            let mut description = format!("[CinePro] {provider}");
+            let mut description = provider;
             if let Some(quality) = source.quality.as_deref().filter(|q| !q.is_empty()) {
                 description.push_str(&format!(" - {quality}"));
             }
@@ -194,7 +194,7 @@ impl Collector {
             self.subtitles.push(ContentMediaItemSource::Subtitle {
                 headers: proxy_headers(&subtitle.url),
                 link: subtitle.url,
-                description: format!("[CinePro] {provider} - {label}"),
+                description: format!("{provider} - {label}"),
                 language: None,
             });
         }
@@ -343,7 +343,7 @@ mod tests {
                 headers,
                 ..
             } => {
-                assert_eq!(description, "[CinePro] Box - 1080P (English)");
+                assert_eq!(description, "Box - 1080P (English)");
                 assert!(headers.is_none());
             }
             other => panic!("unexpected {other:?}"),
@@ -355,7 +355,7 @@ mod tests {
                 headers,
                 ..
             } => {
-                assert_eq!(description, "[CinePro] VidApi - 720p");
+                assert_eq!(description, "VidApi - 720p");
                 assert_eq!(
                     headers
                         .as_ref()
@@ -380,7 +380,7 @@ mod tests {
                 headers,
                 ..
             } => {
-                assert_eq!(description, "[CinePro] VidApi - English - SDH");
+                assert_eq!(description, "VidApi - English - SDH");
                 assert!(headers.is_some());
             }
             other => panic!("unexpected {other:?}"),

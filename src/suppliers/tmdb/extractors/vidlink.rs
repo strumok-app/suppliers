@@ -77,7 +77,7 @@ pub async fn extract(params: &SourceParams) -> anyhow::Result<Vec<ContentMediaIt
 
         sources.push(ContentMediaItemSource::Video {
             link: stream.url,
-            description: format!("[Vidlink] {source_id} - {quality_label}"),
+            description: format!("{source_id} - {quality_label}"),
             headers: stream.headers,
             hls_proxy: false,
             language: None,

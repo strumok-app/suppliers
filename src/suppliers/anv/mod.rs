@@ -20,7 +20,7 @@ use crate::{
         MediaType,
     },
     suppliers::ContentSupplier,
-    utils,
+    utils::{self, source_list::label_sources},
 };
 
 use models::{
@@ -579,7 +579,7 @@ impl AnvContentSupplier {
         }
 
         videos.append(&mut subtitles);
-        Ok(videos)
+        Ok(label_sources("anv", videos))
     }
 
     /// Port of anv.to's `airedEpisodes`: the site has no episode list endpoint
@@ -918,12 +918,12 @@ mod tests {
         assert_eq!(
             descriptions,
             [
-                "[Dub] Plum",
-                "[Sub] Plum",
-                "[Hard Sub] Plum",
-                "[Dub] Plum - English",
-                "[Sub] Plum - English",
-                "[Hard Sub] Plum - English",
+                "[anv] 1. [Dub] Plum",
+                "[anv] 1. [Sub] Plum",
+                "[anv] 1. [Hard Sub] Plum",
+                "[anv] 1. [Dub] Plum - English",
+                "[anv] 1. [Sub] Plum - English",
+                "[anv] 1. [Hard Sub] Plum - English",
             ]
         );
     }

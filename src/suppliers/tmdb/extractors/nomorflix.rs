@@ -63,9 +63,9 @@ pub async fn extract(params: &SourceParams) -> anyhow::Result<Vec<ContentMediaIt
                 .filter(|s| !s.is_empty() && s != "auto")
                 .collect();
             let description = if details.is_empty() {
-                format!("[Nomorflix] {server}")
+                server.to_owned()
             } else {
-                format!("[Nomorflix] {server} ({})", details.join(", "))
+                format!("{server} ({})", details.join(", "))
             };
 
             videos.push(ContentMediaItemSource::Video {
@@ -87,7 +87,7 @@ pub async fn extract(params: &SourceParams) -> anyhow::Result<Vec<ContentMediaIt
                 .unwrap_or_else(|| "Unknown".to_owned());
             subtitles.push(ContentMediaItemSource::Subtitle {
                 link: subtitle.url,
-                description: format!("[Nomorflix] {label}"),
+                description: label,
                 headers: None,
                 language: None,
             });

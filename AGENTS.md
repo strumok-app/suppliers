@@ -1,5 +1,18 @@
 # Agent notes
 
+## Source descriptions
+
+The player remembers the selected source by its `description`, across episodes. Every
+source returned by a supplier must read `[{extractor}] {seq_num}. {description}`:
+
+- Extractors set only the `{description}` part; the supplier adds the rest with
+  `utils::source_list` (`label_sources`, or `SourceList` when several extractor calls
+  make one list). TMDB extractors are labeled by `run_extractors`.
+- `seq_num` only counts sources with the same extractor and description. Don't put
+  positions or other numbering into `{description}`: it must not change when another
+  source or server is missing.
+- Subtitles of a specific dub use `subtitle_description` to keep the dub name.
+
 ## `hls_proxy` on `ContentMediaItemSource::Video`
 
 The name is misleading: this flag is **only** for MPEG-TS dejunking. When set, the app

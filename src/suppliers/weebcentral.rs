@@ -13,6 +13,7 @@ use crate::{
     utils::{
         self, create_client,
         html::{self, DOMProcessor, ItrDOMProcessor},
+        source_list::label_sources,
     },
 };
 
@@ -90,13 +91,16 @@ impl Default for WeebCentralContentSupplier {
                     section: html::default_value(),
                     image: html::default_value(),
                     sources: html::attr_value_map("input", "value", |chapter_id| {
-                        Some(vec![ContentMediaItemSource::Manga {
-                            description: "Default".to_string(),
-                            headers: None,
-                            pages: None,
-                            params: vec![chapter_id],
-                            language: None,
-                        }])
+                        Some(label_sources(
+                            "weebcentral",
+                            [ContentMediaItemSource::Manga {
+                                description: "Default".to_string(),
+                                headers: None,
+                                pages: None,
+                                params: vec![chapter_id],
+                                language: None,
+                            }],
+                        ))
                     }),
                     params: html::default_value(),
                 }

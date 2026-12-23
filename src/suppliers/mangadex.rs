@@ -10,7 +10,7 @@ use crate::{
         ContentDetails, ContentInfo, ContentMediaItem, ContentMediaItemSource, ContentType,
         MediaType,
     },
-    utils,
+    utils::{self, source_list::label_sources},
 };
 
 use super::{ContentSupplier, MangaPagesLoader};
@@ -223,7 +223,15 @@ impl ContentSupplier for MangaDexContentSupplier {
             requests_left -= 1;
         }
 
-        Ok(media_items.into_values().collect())
+        Ok(media_items
+            .into_values()
+            .map(|mut item| {
+                item.sources = item
+                    .sources
+                    .map(|sources| label_sources("mangadex", sources));
+                item
+            })
+            .collect())
     }
 
     async fn load_media_item_sources(

@@ -57,11 +57,9 @@ pub async fn extract(params: &SourceParams) -> anyhow::Result<Vec<ContentMediaIt
     let subs: Vec<_> = res
         .subtitles
         .into_iter()
-        .enumerate()
-        .map(|(idx, sub)| {
-            let num = idx + 1;
+        .map(|sub| {
             let lang = sub.lang;
-            let mut description = format!("[open sub] {num}. {lang}");
+            let mut description = lang.clone();
             if sub.ai_translated {
                 description = format!("{description} (AI)")
             }

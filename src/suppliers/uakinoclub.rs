@@ -10,6 +10,7 @@ use crate::models::{
     ContentDetails, ContentInfo, ContentMediaItem, ContentMediaItemSource, ContentType, MediaType,
 };
 use crate::utils::html::{DOMProcessor, ItrDOMProcessor};
+use crate::utils::source_list::SourceList;
 use crate::utils::{self, datalife, html, playerjs};
 
 const URL: &str = "https://uakino.best";
@@ -191,24 +192,24 @@ impl ContentSupplier for UAKinoClubContentSupplier {
             return Err(anyhow!("Wrong params size"));
         }
 
-        let mut results = vec![];
+        let mut results = SourceList::default();
         while !params.is_empty() {
             let description = params.remove(0);
             let url = params.remove(0);
 
-            let mut sources = if url.contains("tortuga") {
-                tortuga::extract(&url, &description).await?
+            if url.contains("tortuga") {
+                results.add("tortuga", tortuga::extract(&url, &description).await?);
             } else {
-                playerjs::load_and_parse_playerjs_sources(
+                let sources = playerjs::load_and_parse_playerjs_sources(
                     utils::create_client().get(&url),
                     &description,
                 )
-                .await?
-            };
-            results.append(&mut sources);
+                .await?;
+                results.add("playerjs", sources);
+            }
         }
 
-        Ok(results)
+        Ok(results.into_vec())
     }
 }
 

@@ -59,7 +59,7 @@ pub async fn extract(params: &SourceParams) -> anyhow::Result<Vec<ContentMediaIt
 
     Ok(vec![ContentMediaItemSource::Video {
         link,
-        description: "[VixSrc]".to_owned(),
+        description: String::new(),
         headers: None,
         hls_proxy: false,
         language: None,

@@ -41,10 +41,7 @@ pub async fn extract(params: &SourceParams) -> anyhow::Result<Vec<ContentMediaIt
         .into_iter()
         .filter(|s| matches!(s.format.as_deref(), None | Some("m3u8" | "mp4")))
         .map(|s| ContentMediaItemSource::Video {
-            description: match s.name.as_deref().filter(|n| !n.is_empty()) {
-                Some(name) => format!("[Movix] {name}"),
-                None => "[Movix]".to_owned(),
-            },
+            description: s.name.unwrap_or_default(),
             link: s.url,
             headers: None,
             hls_proxy: false,

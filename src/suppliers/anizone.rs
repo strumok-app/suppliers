@@ -9,6 +9,7 @@ use crate::{
     utils::{
         self, create_client,
         html::{self, DOMProcessor},
+        source_list::label_sources,
     },
 };
 
@@ -167,7 +168,7 @@ impl ContentSupplier for AnizoneContentSupplier {
             });
         }
 
-        Ok(results)
+        Ok(label_sources("anizone", results))
     }
 }
 

@@ -137,8 +137,8 @@ async fn load_stream(
 
     let name = server.name.trim_start_matches("Server ").trim();
     let description = match server.lang.as_deref().filter(|l| !l.is_empty()) {
-        Some(lang) => format!("[VidEm] {name} ({lang})"),
-        None => format!("[VidEm] {name}"),
+        Some(lang) => format!("{name} ({lang})"),
+        None => name.to_owned(),
     };
 
     Ok(Some(ContentMediaItemSource::Video {

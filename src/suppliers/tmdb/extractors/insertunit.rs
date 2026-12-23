@@ -133,7 +133,7 @@ fn into_sources(media: Media) -> Vec<ContentMediaItemSource> {
 
     let mut sources = vec![ContentMediaItemSource::Video {
         link: media.hls,
-        description: "[InsertUnit]".to_owned(),
+        description: String::new(),
         headers: Some(headers.clone()),
         hls_proxy: false,
         language: None,
@@ -145,7 +145,7 @@ fn into_sources(media: Media) -> Vec<ContentMediaItemSource> {
             .into_iter()
             .map(|cc| ContentMediaItemSource::Subtitle {
                 link: cc.url,
-                description: format!("[InsertUnit] {}", cc.name),
+                description: cc.name,
                 headers: Some(headers.clone()),
                 language: None,
             }),

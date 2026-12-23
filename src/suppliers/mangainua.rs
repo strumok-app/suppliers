@@ -11,6 +11,7 @@ use crate::{
     utils::{
         self, datalife,
         html::{self, DOMProcessor},
+        source_list::label_sources,
     },
 };
 
@@ -211,7 +212,7 @@ impl ContentSupplier for MangaInUaContentSupplier {
 
                 let section = (!tom.is_empty() && tom != "0").then(|| format!("Том {tom}"));
 
-                let sources = translations
+                let sources: Vec<_> = translations
                     .into_iter()
                     .map(|c| ContentMediaItemSource::Manga {
                         description: if c.team.trim().is_empty() {
@@ -231,7 +232,7 @@ impl ContentSupplier for MangaInUaContentSupplier {
                     section,
                     image: None,
                     params: vec![],
-                    sources: Some(sources),
+                    sources: Some(label_sources("mangainua", sources)),
                 }
             })
             .collect();
