@@ -22,16 +22,16 @@ type BoxExtractor =
     for<'a> fn(&'a SourceParams) -> BoxFuture<'a, anyhow::Result<Vec<ContentMediaItemSource>>>;
 
 const EXTRACTORS: [(&str, BoxExtractor); 10] = [
-    ("vidlink", vidlink::extract_boxed),
-    ("cinepro", cinepro::extract_boxed),
-    ("videm", videm::extract_boxed),
+    ("open_subs", open_subs::extract_boxed),
     ("vixsrc", vixsrc::extract_boxed),
     ("insertunit", insertunit::extract_boxed),
     ("punkflix", punkflix::extract_boxed),
     ("movix", movix::extract_boxed),
-    ("vidout", vidout::extract_boxed),
     ("nomorflix", nomorflix::extract_boxed),
-    ("open_subs", open_subs::extract_boxed),
+    ("videm", videm::extract_boxed),
+    ("vidout", vidout::extract_boxed),
+    ("vidlink", vidlink::extract_boxed),
+    ("cinepro", cinepro::extract_boxed),
 ];
 
 pub async fn run_extractors(params: &SourceParams) -> Vec<ContentMediaItemSource> {

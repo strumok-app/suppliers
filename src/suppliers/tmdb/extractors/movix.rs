@@ -1,5 +1,8 @@
-//! Movix (api.movix.tokyo) PurStream endpoint: plain JSON with HLS urls that
-//! need no headers. Audio is usually French + English ("MULTI").
+//! Movix (api.movix.tokyo) PurStream endpoint: plain JSON with HLS urls. The
+//! stream host's Cloudflare rejects some clients by `User-Agent`, and the player
+//! sets none itself. Audio is usually French + English ("MULTI").
+
+use std::collections::HashMap;
 
 use futures::future::BoxFuture;
 use log::info;
@@ -35,6 +38,7 @@ pub async fn extract(params: &SourceParams) -> anyhow::Result<Vec<ContentMediaIt
     }
 
     let res: Response = res.error_for_status()?.json().await?;
+    let headers = HashMap::from([("User-Agent".to_owned(), utils::get_user_agent().to_owned())]);
 
     Ok(res
         .sources
@@ -43,7 +47,7 @@ pub async fn extract(params: &SourceParams) -> anyhow::Result<Vec<ContentMediaIt
         .map(|s| ContentMediaItemSource::Video {
             description: s.name.unwrap_or_default(),
             link: s.url,
-            headers: None,
+            headers: Some(headers.clone()),
             hls_proxy: false,
             language: None,
         })

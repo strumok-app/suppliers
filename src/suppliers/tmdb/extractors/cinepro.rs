@@ -25,6 +25,9 @@ const FRONTEND_URL: &str = "https://stream.vidplay.to";
 // All providers usually report within ~15s; anything collected before the
 // deadline is still returned.
 const STREAM_TIMEOUT: Duration = Duration::from_secs(20);
+// Sources whose label starts with one of these never play: Hexa playlists are
+// refused and Nemesis Dcloud segments are missing.
+const DEAD_SOURCES: [&str; 4] = ["Neon", "Sun", "Hexa", "Nemesis Dcloud"];
 
 pub fn extract_boxed<'a>(
     params: &'a SourceParams,
@@ -168,6 +171,10 @@ impl Collector {
                 .collect();
             if !audio.is_empty() {
                 description.push_str(&format!(" ({})", audio.join(", ")));
+            }
+
+            if DEAD_SOURCES.iter().any(|d| description.starts_with(d)) {
+                continue;
             }
 
             self.videos.push(ContentMediaItemSource::Video {
@@ -408,10 +415,40 @@ mod tests {
         println!("{res:#?}")
     }
 
+    #[test]
+    fn should_skip_dead_sources() {
+        let event = concat!(
+            "event: done\n",
+            r#"data: {"sources":["#,
+            r#"{"url":"a","type":"hls","provider":{"id":"hexa","name":"Hexa alpha"}},"#,
+            r#"{"url":"b","type":"hls","provider":{"id":"nemesis","name":"Nemesis Dcloud"}},"#,
+            r#"{"url":"c","type":"hls","provider":{"id":"nemesis","name":"Nemesis English"}}"#,
+            r#"]}"#,
+            "\n\n",
+        );
+        let (sources, _) = collect(event.as_bytes(), 64);
+
+        assert!(matches!(
+            sources.as_slice(),
+            [ContentMediaItemSource::Video { description, .. }] if description == "Nemesis English"
+        ));
+    }
+
     #[test_log::test(tokio::test)]
     async fn cinepro_should_extract_movie() {
         let res = extract(&SourceParams {
             id: 603,
+            imdb_id: None,
+            ep: None,
+        })
+        .await;
+        println!("{res:#?}")
+    }
+
+    #[test_log::test(tokio::test)]
+    async fn cinepro_should_extract_movie_broken_link() {
+        let res = extract(&SourceParams {
+            id: 277834,
             imdb_id: None,
             ep: None,
         })
