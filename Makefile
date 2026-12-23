@@ -103,10 +103,10 @@ target/x86_64-linux-android/release: $(SOURCES) ndk-home
 		cargo build --target x86_64-linux-android --release
 	@echo "[DONE] $@"
 
-target/x86_64-unknown-linux-gnu/release: 
+target/x86_64-unknown-linux-gnu/release:
 	cargo  build --target x86_64-unknown-linux-gnu --release
 	@echo "[DONE] $@"
-		
+
 .PHONY: ndk-home
 ndk-home:
 	@if [ ! -d "${ANDROID_NDK_HOME}" ] ; then \
