@@ -79,10 +79,6 @@ impl JWPConfig {
                 let mut description = prefix.to_owned();
 
                 if let Some(label) = &track.label {
-                    if !lang::is_allowed(&label) {
-                        return;
-                    }
-
                     description.push(' ');
                     description.push_str(label);
                 }
@@ -91,9 +87,47 @@ impl JWPConfig {
                     link: track.file.clone(),
                     headers: headers.clone(),
                     description,
-                    language: None,
+                    language: track.label.as_deref().and_then(lang::normalize),
                 });
             });
         result
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn should_map_subtitle_tracks_with_language() {
+        let config: JWPConfig = serde_json::from_str(
+            r#"{"tracks":[
+                {"file":"en","kind":"captions","label":"English"},
+                {"file":"uk","kind":"captions","label":"Ukrainian"},
+                {"file":"ja","kind":"captions","label":"Japanese"},
+                {"file":"es","kind":"captions","label":"Spanish"},
+                {"file":"thumbs","kind":"thumbnails"}
+            ]}"#,
+        )
+        .unwrap();
+
+        let subtitles: Vec<_> = config
+            .to_media_item_sources("server", None, false)
+            .into_iter()
+            .map(|source| match source {
+                ContentMediaItemSource::Subtitle { link, language, .. } => (link, language),
+                other => panic!("unexpected {other:?}"),
+            })
+            .collect();
+
+        assert_eq!(
+            subtitles,
+            [
+                ("en".to_owned(), Some("en".to_owned())),
+                ("uk".to_owned(), Some("uk".to_owned())),
+                ("ja".to_owned(), None),
+                ("es".to_owned(), None),
+            ]
+        );
     }
 }

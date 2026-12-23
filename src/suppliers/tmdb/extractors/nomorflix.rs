@@ -81,6 +81,11 @@ pub async fn extract(params: &SourceParams) -> anyhow::Result<Vec<ContentMediaIt
             if !seen.insert(subtitle.url.clone()) {
                 continue;
             }
+            let language = subtitle
+                .lang
+                .as_deref()
+                .or(subtitle.label.as_deref())
+                .and_then(utils::lang::normalize);
             let label = subtitle
                 .label
                 .or(subtitle.lang)
@@ -89,7 +94,7 @@ pub async fn extract(params: &SourceParams) -> anyhow::Result<Vec<ContentMediaIt
                 link: subtitle.url,
                 description: label,
                 headers: None,
-                language: None,
+                language,
             });
         }
     }

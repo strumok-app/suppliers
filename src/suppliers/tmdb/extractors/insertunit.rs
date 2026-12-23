@@ -145,9 +145,9 @@ fn into_sources(media: Media) -> Vec<ContentMediaItemSource> {
             .into_iter()
             .map(|cc| ContentMediaItemSource::Subtitle {
                 link: cc.url,
+                language: utils::lang::normalize(&cc.name),
                 description: cc.name,
                 headers: Some(headers.clone()),
-                language: None,
             }),
     );
 

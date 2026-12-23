@@ -194,8 +194,8 @@ impl Collector {
             self.subtitles.push(ContentMediaItemSource::Subtitle {
                 headers: proxy_headers(&subtitle.url),
                 link: subtitle.url,
+                language: utils::lang::normalize(&label),
                 description: format!("{provider} - {label}"),
-                language: None,
             });
         }
     }
@@ -378,9 +378,11 @@ mod tests {
             ContentMediaItemSource::Subtitle {
                 description,
                 headers,
+                language,
                 ..
             } => {
                 assert_eq!(description, "VidApi - English - SDH");
+                assert_eq!(language.as_deref(), Some("en"));
                 assert!(headers.is_some());
             }
             other => panic!("unexpected {other:?}"),
